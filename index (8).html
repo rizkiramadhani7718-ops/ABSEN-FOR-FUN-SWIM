@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absensi Pelatih For Fun Swimming</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f8;--card:#fff;--ink:#0b2534;--soft:#5b7480;--line:#dbe6e9;--air:#08758c;--on:#fff}
+[data-t=dark]{--bg:#07171f;--card:#0e232e;--ink:#eaf4f6;--soft:#93adb8;--line:#1f3a47;--air:#58c9da;--on:#052029;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+.wrap{max-width:880px;margin:auto;padding:20px 16px 90px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1,h2,.angka{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0}
+h1{font-size:24px}h2{font-size:21px;margin-bottom:14px}
+.soft{color:var(--soft)}
+.tali{height:4px;margin:14px 0 22px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--air) 0 14px,transparent 14px 20px)}
+#jam{font-size:clamp(46px,13vw,76px);line-height:1.1}
+nav{display:flex;gap:4px;padding:4px;margin:20px 0;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+button{font:600 14px Manrope,sans-serif;border:1px solid transparent;border-radius:99px;padding:11px 18px;background:var(--air);color:var(--on);cursor:pointer}
+button:disabled{opacity:.5}
+nav button{flex:1;background:none;color:var(--soft)}
+nav button.on{background:var(--air);color:var(--on)}
+.halus{background:none;color:var(--ink);border-color:var(--line)}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:12px}
+input,select{display:block;width:100%;font:16px Manrope,sans-serif;margin-top:5px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:2px solid var(--air);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.penuh{width:100%}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat section{margin:0;padding:16px}
+.angka{font-size:26px}
+.geser{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--soft);font-size:12px}
+.tag{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#f5b94233}
+.Disetujui{background:#2fb67c33}.Ditolak{background:#e5605c33}
+td button{padding:5px 12px;margin-right:4px}
+#pesan{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;padding:13px 18px;border-radius:14px;background:var(--ink);color:var(--bg);text-align:center}
+#pesan:empty,[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>For Fun Swimming</h1><span class="soft">Absensi dan honor pelatih</span></div>
+    <button class="halus" id="tema">Ganti tema</button>
+  </header>
+  <div class="tali"></div>
+  <div class="angka" id="jam">--.--</div>
+  <div class="soft" id="hari"></div>
+  <nav>
+    <button data-tab="absen" class="on">Absen</button>
+    <button data-tab="saya">Honor saya</button>
+    <button data-tab="admin">Admin</button>
+  </nav>
+
+  <div id="akun">
+    <section class="grid">
+      <label>Nama pelatih<input id="nama" autocomplete="off" placeholder="Ketik nama lengkap"></label>
+      <label>PIN<input id="pin" type="password" inputmode="numeric" placeholder="6 angka"></label>
+    </section>
+  </div>
+  <section id="absen">
+    <h2>Absen mengajar</h2>
+    <p class="soft">Tanggal tercatat otomatis hari ini. Honor Rp125.000 per sesi.</p>
+    <div class="grid">
+      <label>Cabang kolam<input id="cabang" list="cabangList" placeholder="Ketik nama kolam"></label>
+      <label>Jam melatih<input id="jamLatih" type="time"></label>
+      <label>Jumlah anak<input id="anak" type="number" min="1" max="100" placeholder="Berapa anak"></label>
+    </div>
+    <datalist id="cabangList"></datalist>
+    <button class="penuh" onclick="kirim()">Absen sekarang</button>
+  </section>
+  <section id="saya" hidden>
+    <h2>Honor saya</h2>
+    <label>Bulan<input id="blnSaya" type="month"></label>
+    <button class="penuh" onclick="lihat()">Lihat honor</button>
+    <button class="penuh halus" style="margin-top:8px" onclick="pdfSaya()">Export PDF saya</button>
+    <div class="geser" id="punyaku"></div>
+  </section>
+
+  <div id="admin" hidden>
+    <section>
+      <h2>Ruang admin</h2>
+      <div class="grid">
+        <label>Sandi<input id="sandi" type="password"></label>
+        <label>Bulan<input id="bln" type="month"></label>
+      </div>
+      <button onclick="muat()">Tampilkan data</button>
+      <button class="halus" onclick="keluar()">Keluar</button>
+    </section>
+    <div id="panel" hidden>
+      <div class="stat" id="stat"></div>
+      <section>
+        <h2>Rekap per pelatih</h2><div class="geser" id="rekap"></div>
+        <h2>Rekap per cabang</h2><div class="geser" id="rekapC"></div>
+        <button class="penuh" onclick="pdf()">Unduh PDF lengkap</button>
+      </section>
+      <section>
+        <h2>Daftar absensi</h2>
+        <input id="cari" placeholder="Cari nama, cabang, tanggal, atau status">
+        <div class="geser" id="daftar"></div>
+      </section>
+      <section>
+        <h2>Data pelatih</h2>
+        <div class="grid">
+          <label>Nama<input id="pNama"></label>
+                    <label>PIN 6 angka<input id="pPin" inputmode="numeric" placeholder="Kosongkan jika tetap"></label>
+          <label>Status<select id="pAktif"><option value="1">Aktif</option><option value="">Nonaktif</option></select></label>
+        </div>
+        <button onclick="simpan()">Simpan pelatih</button>
+        <div class="geser" id="tim"></div>
+      </section>
+      <section><h2>Catatan aktivitas</h2><div class="geser" id="catatan"></div></section>
+    </div>
+  </div>
+</div>
+<div id="pesan" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+// TEMPEL link Web app Apps Script (berakhiran /exec) di bawah ini
+const API_URL = 'TEMPEL_LINK_EXEC_DI_SINI';
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
+const aman = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const jumlah = a => a.reduce((s, x) => s + x.honor, 0);
+const tag = s => '<span class="tag ' + aman(s) + '">' + aman(s) + '</span>';
+const tabel = (h, r) => r.length ? '<table><tr>' + h.map(x => '<th>' + x + '</th>').join('') + '</tr>' +
+  r.map(b => '<tr>' + b.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</table>' : '<p class="soft">Belum ada data.</p>';
+const grup = (a, k) => Object.values(a.reduce((g, x) => {
+  g[x[k]] = g[x[k]] || [x[k === 'idPelatih' ? 'nama' : k], 0, 0, 0];
+  g[x[k]][1]++; g[x[k]][2] += x.anak; g[x[k]][3] += x.honor; return g;
+}, {}));
+let D, sandi = '', bulan = '', timer;
+function info(t) { clearTimeout(timer); $('pesan').textContent = t; timer = setTimeout(() => $('pesan').textContent = '', 6000); }
+function server(fn, ...args) {
+  if (!API_URL.startsWith('https://')) { info('API_URL belum diisi di index.html.'); return new Promise(() => {}); }
+  const kunci = v => document.querySelectorAll('button:not([data-tab])').forEach(b => b.disabled = v);
+  info('Memproses...'); kunci(true);
+  return new Promise(ok => fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }) })
+    .then(r => r.json())
+    .catch(() => ({ ok: false, error: 'Gagal terhubung. Cek internet, link /exec, dan akses "Anyone".' }))
+    .then(r => { kunci(false); if (r.ok) { info(''); ok(r.data); } else info(r.error); }));
+}
+document.querySelector('nav').onclick = e => {
+  const t = e.target.dataset.tab;
+  if (!t) return;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === e.target));
+  ['absen', 'saya', 'admin'].forEach(i => $(i).hidden = i !== t);
+  $('akun').hidden = t === 'admin';
+};
+function setTema(t) { document.documentElement.dataset.t = t; try { localStorage.setItem('tema', t); } catch (e) {} }
+$('tema').onclick = () => setTema(document.documentElement.dataset.t === 'dark' ? 'light' : 'dark');
+let awal = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+try { awal = localStorage.getItem('tema') || awal; } catch (e) {}
+setTema(awal);
+const zona = { timeZone: 'Asia/Jakarta' };
+setInterval(() => {
+  const d = new Date();
+  $('jam').textContent = d.toLocaleTimeString('id-ID', { ...zona, hour: '2-digit', minute: '2-digit' });
+  $('hari').textContent = d.toLocaleDateString('id-ID', { ...zona, dateStyle: 'full' }) + ', WIB';
+}, 1000);
+$('bln').value = $('blnSaya').value = new Date().toLocaleDateString('en-CA', zona).slice(0, 7);
+server('daftarCabang').then(l => $('cabangList').innerHTML = l.map(c => '<option value="' + aman(c) + '">').join(''));
+$('nama').oninput = $('pin').oninput = $('blnSaya').onchange = () => $('punyaku').innerHTML = '';
+
+async function kirim() {
+  const t = await server('absen', $('nama').value, $('cabang').value, $('pin').value, $('jamLatih').value, $('anak').value);
+  info(t); $('pin').value = $('jamLatih').value = $('anak').value = ''; $('punyaku').innerHTML = '';
+}
+async function lihat() {
+  const a = await server('honorSaya', $('nama').value, $('pin').value, $('blnSaya').value);
+  $('punyaku').innerHTML = '<p class="angka">' + rp(jumlah(a.filter(x => x.status === 'Disetujui'))) + '</p><span class="soft">Honor yang sudah disetujui</span>' +
+    tabel(['Tanggal', 'Jam latih', 'Cabang', 'Anak', 'Honor', 'Status'], a.map(x => [x.tanggal, aman(x.jam), aman(x.cabang), x.anak, rp(x.honor), tag(x.status)]));
+}
+async function pdfSaya() {
+  const nama = $('nama').value.trim(), bln = $('blnSaya').value;
+  const a = await server('honorSaya', nama, $('pin').value, bln);
+  const sah = a.filter(x => x.status === 'Disetujui');
+  const doc = new jspdf.jsPDF();
+  doc.setFontSize(18); doc.text('For Fun Swimming', 14, 18);
+  doc.setFontSize(11); doc.text('Rekap ' + nama + ', periode ' + bln, 14, 26);
+  doc.autoTable({ startY: 32, headStyles: { fillColor: [8, 117, 140] },
+    head: [['Tanggal', 'Jam latih', 'Cabang', 'Anak', 'Honor', 'Status']],
+    body: a.map(x => [x.tanggal, x.jam, x.cabang, x.anak, rp(x.honor), x.status]) });
+  doc.text('Total disetujui: ' + sah.length + ' sesi, ' + rp(jumlah(sah)), 14, doc.lastAutoTable.finalY + 10);
+  doc.save('rekap-saya-' + bln + '.pdf');
+}
+function keluar() { D = null; sandi = $('sandi').value = ''; $('panel').hidden = true; ['stat', 'rekap', 'rekapC', 'daftar', 'tim', 'catatan'].forEach(i => $(i).innerHTML = ''); }
+async function muat() {
+  sandi = $('sandi').value; bulan = $('bln').value;
+  D = await server('dataAdmin', sandi, bulan);
+  $('panel').hidden = false;
+  const sah = D.absensi.filter(a => a.status === 'Disetujui');
+  $('stat').innerHTML = [['Total honor', rp(jumlah(sah))], ['Absen disetujui', sah.length],
+    ['Menunggu', D.absensi.filter(a => a.status === 'Menunggu').length], ['Total anak dilatih', sah.reduce((n, a) => n + a.anak, 0)]]
+    .map(s => '<section><span class="soft">' + s[0] + '</span><div class="angka">' + aman(s[1]) + '</div></section>').join('');
+  const baris = k => grup(sah, k).map(r => [aman(r[0]), r[1], r[2], rp(r[3])]);
+  $('rekap').innerHTML = tabel(['Pelatih', 'Sesi', 'Anak', 'Honor'], baris('idPelatih'));
+  $('rekapC').innerHTML = tabel(['Cabang', 'Sesi', 'Anak', 'Honor'], baris('cabang'));
+  $('tim').innerHTML = tabel(['Nama', 'Aktif'], D.pelatih.map(p => [aman(p.nama), aman(p.aktif)]));
+  $('catatan').innerHTML = tabel(['Waktu', 'Kejadian'], D.log.map(r => r.map(aman)));
+  daftar();
+}
+function daftar() {
+  const q = $('cari').value.toLowerCase();
+  $('daftar').innerHTML = tabel(['Tanggal', 'Jam latih', 'Diabsen', 'Pelatih', 'Cabang', 'Anak', 'Honor', 'Status', 'Tindakan'],
+    D.absensi.filter(a => [a.tanggal, a.nama, a.cabang, a.status].join(' ').toLowerCase().includes(q)).reverse()
+    .map(a => [a.tanggal, aman(a.jam), a.waktu, aman(a.nama), aman(a.cabang), a.anak, rp(a.honor), tag(a.status),
+      '<button data-id="' + aman(a.id) + '" data-s="Disetujui">Setujui</button><button class="halus" data-id="' + aman(a.id) + '" data-s="Ditolak">Tolak</button>']));
+}
+$('cari').oninput = daftar;
+$('daftar').onclick = async e => {
+  const b = e.target.dataset;
+  if (!b.id) return;
+  await server('ubahStatus', sandi, b.id, b.s);
+  muat();
+};
+async function simpan() {
+  await server('simpanPelatih', sandi, $('pNama').value, $('pPin').value, !!$('pAktif').value);
+  $('pNama').value = $('pPin').value = '';
+  muat();
+}
+function pdf() {
+  const doc = new jspdf.jsPDF(), sah = D.absensi.filter(a => a.status === 'Disetujui');
+  doc.setFontSize(18); doc.text('For Fun Swimming', 14, 18);
+  doc.setFontSize(11); doc.text('Rekap honor pelatih, periode ' + bulan + '. Total ' + rp(jumlah(sah)), 14, 26);
+  let y = 32;
+  const t = (head, body) => { doc.autoTable({ startY: y, head: [head], body, headStyles: { fillColor: [8, 117, 140] } }); y = doc.lastAutoTable.finalY + 8; };
+  const r = k => grup(sah, k).map(x => [x[0], x[1], x[2], rp(x[3])]);
+  t(['Pelatih', 'Sesi', 'Anak', 'Honor'], r('idPelatih'));
+  t(['Cabang', 'Sesi', 'Anak', 'Honor'], r('cabang'));
+  t(['Pelatih', 'Tanggal', 'Jam latih', 'Cabang', 'Anak', 'Honor'], [...sah].sort((a, b) => a.nama.localeCompare(b.nama))
+    .map(a => [a.nama, a.tanggal, a.jam, a.cabang, a.anak, rp(a.honor)])
+    .concat([['TOTAL', '', '', '', sah.reduce((n, a) => n + a.anak, 0), rp(jumlah(sah))]]));
+  doc.save('rekap-honor-' + bulan + '.pdf');
+}
+</script>
+</body>
+</html>
